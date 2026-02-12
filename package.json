@@ -1,0 +1,17 @@
+{
+  "name": "instagram-post-generator",
+  "version": "1.0.0",
+  "description": "Generate SEO-optimized Instagram posts",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["instagram", "social-media", "marketing"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

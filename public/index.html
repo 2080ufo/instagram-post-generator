@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Post Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            instagram: {
+              pink: '#E1306C',
+              purple: '#833AB4',
+              orange: '#F77737',
+              yellow: '#FCAF45'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #833AB4 0%, #E1306C 50%, #F77737 100%);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #833AB4 0%, #E1306C 50%, #F77737 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .type-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+  <div class="container mx-auto px-4 py-8 max-w-5xl">
+    
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <h1 class="text-4xl font-bold gradient-text mb-2">Instagram Post Generator</h1>
+      <p class="text-gray-600 dark:text-gray-400">AI-powered posts using Claude Sonnet 4.5</p>
+      
+      <!-- Dark mode toggle -->
+      <button id="darkToggle" class="mt-4 p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+        <span class="dark:hidden">🌙</span>
+        <span class="hidden dark:inline">☀️</span>
+      </button>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex justify-center mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-xl p-1 shadow-md">
+        <button id="tabGenerate" class="tab-btn active px-6 py-2 rounded-lg font-medium transition bg-instagram-pink text-white">
+          ✨ Generate Post
+        </button>
+        <button id="tabTopics" class="tab-btn px-6 py-2 rounded-lg font-medium transition text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+          💡 Topic Ideas
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Generate Post -->
+    <div id="generateTab" class="tab-content">
+      <!-- Input Section -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8">
+        <div class="space-y-4">
+          
+          <!-- Topic Input -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              📝 Topic / Product / Service
+            </label>
+            <input 
+              type="text" 
+              id="topicInput" 
+              placeholder="e.g., Maternity Photography, Coffee Shop, Fitness Coaching..."
+              class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-instagram-pink focus:border-transparent dark:bg-gray-700 dark:text-white transition"
+            >
+          </div>
+
+          <!-- Post Type Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              📱 Post Type
+            </label>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <button class="post-type-btn active px-4 py-2 rounded-xl border-2 border-instagram-pink bg-instagram-pink text-white font-medium transition" data-type="Feed Post">
+                📷 Feed Post
+              </button>
+              <button class="post-type-btn px-4 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:border-instagram-pink transition" data-type="Carousel">
+                🎠 Carousel
+              </button>
+              <button class="post-type-btn px-4 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:border-instagram-pink transition" data-type="Story">
+                📖 Story
+              </button>
+              <button class="post-type-btn px-4 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:border-instagram-pink transition" data-type="Reel">
+                🎬 Reel
+              </button>
+            </div>
+          </div>
+
+          <!-- Template Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              ✨ Content Template
+            </label>
+            <select id="templateSelect" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-instagram-pink dark:bg-gray-700 dark:text-white">
+              <option value="problem-solution">🎯 Problem-Solution</option>
+              <option value="transformation">🔄 Transformation (Before/After)</option>
+              <option value="social-proof">⭐ Social Proof (Testimonials)</option>
+              <option value="educational">📚 Educational (Tips & Facts)</option>
+              <option value="limited-time">⏰ Limited Time (Urgency)</option>
+            </select>
+          </div>
+
+          <!-- Generate Button -->
+          <button 
+            id="generateBtn"
+            class="w-full gradient-bg text-white font-bold py-4 rounded-xl hover:opacity-90 transition transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            ✨ Generate Post with AI
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Section (Hidden initially) -->
+      <div id="outputSection" class="hidden space-y-6">
+        
+        <!-- Model Badge -->
+        <div class="flex justify-center">
+          <span id="modelBadge" class="px-4 py-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 rounded-full text-sm font-medium">
+            🤖 Generated with Claude Sonnet 4.5
+          </span>
+        </div>
+
+        <!-- Caption Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white">📝 Caption</h2>
+            <div class="flex gap-2">
+              <span id="captionLength" class="text-sm text-gray-500 dark:text-gray-400 px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full"></span>
+              <button id="copyCaption" class="px-4 py-1 bg-instagram-pink text-white text-sm rounded-full hover:bg-opacity-90 transition">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+          
+          <!-- Hook -->
+          <div class="mb-4">
+            <label class="text-xs font-medium text-instagram-pink uppercase tracking-wide">Hook (First Line)</label>
+            <p id="hookOutput" class="text-lg font-semibold text-gray-800 dark:text-white mt-1"></p>
+          </div>
+          
+          <!-- Body -->
+          <div class="mb-4">
+            <label class="text-xs font-medium text-instagram-purple uppercase tracking-wide">Body</label>
+            <p id="bodyOutput" class="text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-line"></p>
+          </div>
+          
+          <!-- CTA -->
+          <div class="mb-4">
+            <label class="text-xs font-medium text-instagram-orange uppercase tracking-wide">Call to Action</label>
+            <p id="ctaOutput" class="text-gray-700 dark:text-gray-300 mt-1 font-medium"></p>
+          </div>
+          
+          <!-- Engagement Trigger -->
+          <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">💬 Engagement Trigger</label>
+            <p id="triggerOutput" class="text-gray-700 dark:text-gray-300 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Visual Suggestion Card -->
+        <div id="visualCard" class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+          <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-3">🎨 Visual Suggestion</h2>
+          <p id="visualOutput" class="text-gray-700 dark:text-gray-300"></p>
+        </div>
+
+        <!-- Hashtags Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white"># Hashtags</h2>
+            <button id="copyHashtags" class="px-4 py-1 bg-instagram-purple text-white text-sm rounded-full hover:bg-opacity-90 transition">
+              📋 Copy All
+            </button>
+          </div>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-medium text-green-600 uppercase tracking-wide">Niche (High Relevance)</label>
+              <p id="nicheHashtags" class="text-gray-700 dark:text-gray-300 mt-1"></p>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-blue-600 uppercase tracking-wide">Trend (Moderate Volume)</label>
+              <p id="trendHashtags" class="text-gray-700 dark:text-gray-300 mt-1"></p>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-purple-600 uppercase tracking-wide">Broad (Max Reach)</label>
+              <p id="broadHashtags" class="text-gray-700 dark:text-gray-300 mt-1"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Posting Strategy Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+          <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">⏰ Posting Strategy</h2>
+          <div class="flex items-center gap-3 p-4 bg-gradient-to-r from-instagram-pink/10 to-instagram-purple/10 rounded-xl">
+            <span class="text-2xl">📅</span>
+            <div>
+              <p id="postTypeOutput" class="font-medium text-gray-800 dark:text-white"></p>
+              <p id="bestTimeOutput" class="text-sm text-gray-600 dark:text-gray-400"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Caption Preview -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white">👁️ Full Preview</h2>
+            <button id="copyFull" class="px-4 py-1 bg-instagram-orange text-white text-sm rounded-full hover:bg-opacity-90 transition">
+              📋 Copy Full Post
+            </button>
+          </div>
+          <div id="fullPreview" class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl whitespace-pre-line text-gray-800 dark:text-gray-200 font-mono text-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Topic Ideas -->
+    <div id="topicsTab" class="tab-content hidden">
+      <!-- Theme Input -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-8">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              🎯 Your Niche / Theme
+            </label>
+            <input 
+              type="text" 
+              id="themeInput" 
+              placeholder="e.g., Family Photography Studio, Bakery, Personal Training..."
+              class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-instagram-purple focus:border-transparent dark:bg-gray-700 dark:text-white transition"
+            >
+          </div>
+          
+          <button 
+            id="generateTopicsBtn"
+            class="w-full bg-instagram-purple text-white font-bold py-4 rounded-xl hover:opacity-90 transition transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            💡 Generate 20 Evergreen Topics
+          </button>
+        </div>
+      </div>
+
+      <!-- Topics Output -->
+      <div id="topicsOutput" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold text-gray-800 dark:text-white">
+            📋 Evergreen Topics for <span id="themeTitle" class="gradient-text"></span>
+          </h2>
+          <span class="text-sm text-gray-500 dark:text-gray-400">Click any topic to use it</span>
+        </div>
+        
+        <div id="topicsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Topics will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State
+    let currentPostType = 'Feed Post';
+    let generatedData = null;
+    let generatedTopics = null;
+
+    // DOM Elements
+    const topicInput = document.getElementById('topicInput');
+    const templateSelect = document.getElementById('templateSelect');
+    const generateBtn = document.getElementById('generateBtn');
+    const outputSection = document.getElementById('outputSection');
+    const darkToggle = document.getElementById('darkToggle');
+    const postTypeBtns = document.querySelectorAll('.post-type-btn');
+    
+    // Topics tab elements
+    const themeInput = document.getElementById('themeInput');
+    const generateTopicsBtn = document.getElementById('generateTopicsBtn');
+    const topicsOutput = document.getElementById('topicsOutput');
+    const topicsGrid = document.getElementById('topicsGrid');
+    const themeTitle = document.getElementById('themeTitle');
+
+    // Tab elements
+    const tabGenerate = document.getElementById('tabGenerate');
+    const tabTopics = document.getElementById('tabTopics');
+    const generateTab = document.getElementById('generateTab');
+    const topicsTab = document.getElementById('topicsTab');
+
+    // Tab switching
+    tabGenerate.addEventListener('click', () => {
+      tabGenerate.classList.add('bg-instagram-pink', 'text-white');
+      tabGenerate.classList.remove('text-gray-600', 'dark:text-gray-300');
+      tabTopics.classList.remove('bg-instagram-pink', 'text-white');
+      tabTopics.classList.add('text-gray-600', 'dark:text-gray-300');
+      generateTab.classList.remove('hidden');
+      topicsTab.classList.add('hidden');
+    });
+
+    tabTopics.addEventListener('click', () => {
+      tabTopics.classList.add('bg-instagram-pink', 'text-white');
+      tabTopics.classList.remove('text-gray-600', 'dark:text-gray-300');
+      tabGenerate.classList.remove('bg-instagram-pink', 'text-white');
+      tabGenerate.classList.add('text-gray-600', 'dark:text-gray-300');
+      topicsTab.classList.remove('hidden');
+      generateTab.classList.add('hidden');
+    });
+
+    // Dark mode
+    darkToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Post type selection
+    postTypeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        postTypeBtns.forEach(b => {
+          b.classList.remove('active', 'bg-instagram-pink', 'text-white', 'border-instagram-pink');
+          b.classList.add('border-gray-300', 'dark:border-gray-600', 'text-gray-700', 'dark:text-gray-300');
+        });
+        btn.classList.add('active', 'bg-instagram-pink', 'text-white', 'border-instagram-pink');
+        btn.classList.remove('border-gray-300', 'dark:border-gray-600', 'text-gray-700', 'dark:text-gray-300');
+        currentPostType = btn.dataset.type;
+      });
+    });
+
+    // Generate post
+    generateBtn.addEventListener('click', async () => {
+      const topic = topicInput.value.trim();
+      if (!topic) {
+        alert('Please enter a topic');
+        return;
+      }
+
+      generateBtn.innerHTML = '⏳ AI is writing...';
+      generateBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic,
+            postType: currentPostType,
+            template: templateSelect.value
+          })
+        });
+
+        generatedData = await response.json();
+        displayResults(generatedData);
+        outputSection.classList.remove('hidden');
+        outputSection.scrollIntoView({ behavior: 'smooth' });
+      } catch (error) {
+        alert('Error generating post: ' + error.message);
+      } finally {
+        generateBtn.innerHTML = '✨ Generate Post with AI';
+        generateBtn.disabled = false;
+      }
+    });
+
+    // Generate topics
+    generateTopicsBtn.addEventListener('click', async () => {
+      const theme = themeInput.value.trim();
+      if (!theme) {
+        alert('Please enter a theme');
+        return;
+      }
+
+      generateTopicsBtn.innerHTML = '⏳ AI is brainstorming...';
+      generateTopicsBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/topics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme })
+        });
+
+        const data = await response.json();
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        generatedTopics = data.topics;
+        displayTopics(theme, data.topics);
+        topicsOutput.classList.remove('hidden');
+        topicsOutput.scrollIntoView({ behavior: 'smooth' });
+      } catch (error) {
+        alert('Error generating topics: ' + error.message);
+      } finally {
+        generateTopicsBtn.innerHTML = '💡 Generate 20 Evergreen Topics';
+        generateTopicsBtn.disabled = false;
+      }
+    });
+
+    // Display topics
+    function displayTopics(theme, topics) {
+      themeTitle.textContent = theme;
+      
+      const typeColors = {
+        'educational': 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
+        'inspirational': 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300',
+        'promotional': 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
+        'behind-scenes': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
+        'tips': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900 dark:text-cyan-300',
+        'myths': 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
+        'faq': 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
+        'story': 'bg-pink-100 text-pink-700 dark:bg-pink-900 dark:text-pink-300'
+      };
+
+      const formatIcons = {
+        'Feed Post': '📷',
+        'Carousel': '🎠',
+        'Reel': '🎬',
+        'Story': '📖'
+      };
+
+      topicsGrid.innerHTML = topics.map((t, i) => `
+        <div class="topic-card bg-white dark:bg-gray-800 rounded-xl p-4 shadow-md cursor-pointer transition-all hover:shadow-lg border-2 border-transparent hover:border-instagram-pink" onclick="useTopic('${encodeURIComponent(t.topic)}', '${t.bestFormat || 'Feed Post'}')">
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-gray-400 text-sm font-medium">#${i + 1}</span>
+            <div class="flex gap-2">
+              <span class="type-badge ${typeColors[t.type] || 'bg-gray-100 text-gray-700'}">${t.type}</span>
+              <span class="text-lg" title="${t.bestFormat || 'Feed Post'}">${formatIcons[t.bestFormat] || '📷'}</span>
+            </div>
+          </div>
+          <h3 class="font-semibold text-gray-800 dark:text-white mb-2">${t.topic}</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 italic">"${t.hook}"</p>
+        </div>
+      `).join('');
+    }
+
+    // Use topic from suggestions
+    function useTopic(encodedTopic, format) {
+      const topic = decodeURIComponent(encodedTopic);
+      topicInput.value = topic;
+      
+      // Set post type
+      postTypeBtns.forEach(btn => {
+        if (btn.dataset.type === format) {
+          btn.click();
+        }
+      });
+      
+      // Switch to generate tab
+      tabGenerate.click();
+      topicInput.scrollIntoView({ behavior: 'smooth' });
+      topicInput.focus();
+    }
+    // Make useTopic global
+    window.useTopic = useTopic;
+
+    // Display results
+    function displayResults(data) {
+      document.getElementById('hookOutput').textContent = data.hook;
+      document.getElementById('bodyOutput').textContent = data.body;
+      document.getElementById('ctaOutput').textContent = data.cta;
+      document.getElementById('triggerOutput').textContent = data.engagementTrigger;
+      document.getElementById('captionLength').textContent = `${data.captionLength} chars`;
+      
+      // Visual suggestion
+      const visualCard = document.getElementById('visualCard');
+      if (data.visualSuggestion) {
+        document.getElementById('visualOutput').textContent = data.visualSuggestion;
+        visualCard.classList.remove('hidden');
+      } else {
+        visualCard.classList.add('hidden');
+      }
+      
+      // Model badge
+      const modelBadge = document.getElementById('modelBadge');
+      if (data.model && data.model !== 'template-fallback') {
+        modelBadge.textContent = `🤖 Generated with ${data.model}`;
+        modelBadge.classList.remove('hidden');
+      } else {
+        modelBadge.textContent = '📝 Generated with templates (AI unavailable)';
+      }
+      
+      document.getElementById('nicheHashtags').textContent = (data.hashtags?.niche || []).join(' ');
+      document.getElementById('trendHashtags').textContent = (data.hashtags?.trend || []).join(' ');
+      document.getElementById('broadHashtags').textContent = (data.hashtags?.broad || []).join(' ');
+      
+      document.getElementById('postTypeOutput').textContent = data.postType + ' • ' + (data.template || 'AI Generated');
+      document.getElementById('bestTimeOutput').textContent = data.bestTime || 'Best times: 11 AM - 1 PM or 7 PM - 9 PM';
+      
+      const fullPost = `${data.fullCaption}\n\n.\n.\n.\n\n${(data.hashtags?.all || []).join(' ')}`;
+      document.getElementById('fullPreview').textContent = fullPost;
+    }
+
+    // Copy functions
+    document.getElementById('copyCaption').addEventListener('click', () => {
+      if (generatedData) {
+        navigator.clipboard.writeText(generatedData.fullCaption);
+        showCopied('copyCaption');
+      }
+    });
+
+    document.getElementById('copyHashtags').addEventListener('click', () => {
+      if (generatedData) {
+        navigator.clipboard.writeText((generatedData.hashtags?.all || []).join(' '));
+        showCopied('copyHashtags');
+      }
+    });
+
+    document.getElementById('copyFull').addEventListener('click', () => {
+      if (generatedData) {
+        const fullPost = `${generatedData.fullCaption}\n\n.\n.\n.\n\n${(generatedData.hashtags?.all || []).join(' ')}`;
+        navigator.clipboard.writeText(fullPost);
+        showCopied('copyFull');
+      }
+    });
+
+    function showCopied(btnId) {
+      const btn = document.getElementById(btnId);
+      const originalText = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => { btn.textContent = originalText; }, 1500);
+    }
+
+    // Enter key handlers
+    topicInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') generateBtn.click();
+    });
+    
+    themeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') generateTopicsBtn.click();
+    });
+  </script>
+</body>
+</html>
